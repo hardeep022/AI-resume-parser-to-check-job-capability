@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis History - AI Resume Parser</title>
+  <meta name="description" content="View and manage previous candidate resume analyses and match scores.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-container app-container-wide">
+    
+    <!-- Top Navigation Bar -->
+    <nav class="app-nav" aria-label="Main Navigation">
+      <div class="nav-brand">
+        <span class="nav-logo">AI Resume Parser</span>
+        <span class="author-badge">Built by Suneha</span>
+      </div>
+      <div class="nav-links">
+        <a href="/" class="nav-link">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          New Analysis
+        </a>
+        <a href="/history" class="nav-link active" id="nav-history-link">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          History
+        </a>
+      </div>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="header-section" id="header-section">
+      <div class="brand-badge">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Database Records</span>
+      </div>
+      <h1 class="main-title">Analysis History</h1>
+      <p class="subtitle">Review, inspect, or delete previous candidate resume evaluations</p>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <div class="card history-card">
+        
+        <!-- Table Header & Controls -->
+        <div class="history-header-row">
+          <div class="history-title-group">
+            <h2 class="history-card-title">Saved Analyses</h2>
+            <span class="record-counter" id="record-counter">{{ candidates|length }} Record{% if candidates|length != 1 %}s{% endif %}</span>
+          </div>
+          <a href="/" class="secondary-btn btn-sm">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Analyze New Resume
+          </a>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-responsive" id="table-container">
+          {% if candidates and candidates|length > 0 %}
+          <table class="history-table" id="history-table">
+            <thead>
+              <tr>
+                <th>Candidate Name</th>
+                <th>Email</th>
+                <th>Job Title</th>
+                <th>Match Score</th>
+                <th>Date</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              {% for cand in candidates %}
+              <tr id="row-{{ cand.id }}">
+                <td>
+                  <div class="cand-name-cell">
+                    <div class="cell-avatar">{{ cand.name[:1] if cand.name else '?' }}</div>
+                    <strong>{{ cand.name if cand.name else 'Unknown' }}</strong>
+                  </div>
+                </td>
+                <td class="text-muted">{{ cand.email if cand.email else '—' }}</td>
+                <td>
+                  <span class="job-title-cell" title="{{ cand.job_title }}">{{ cand.job_title if cand.job_title else '—' }}</span>
+                </td>
+                <td>
+                  {% if cand.match_score >= 75 %}
+                    <span class="score-pill score-high">{{ cand.match_score }}%</span>
+                  {% elif cand.match_score >= 50 %}
+                    <span class="score-pill score-mid">{{ cand.match_score }}%</span>
+                  {% else %}
+                    <span class="score-pill score-low">{{ cand.match_score }}%</span>
+                  {% endif %}
+                </td>
+                <td class="text-muted date-cell">{{ cand.created_at[:16] if cand.created_at else '—' }}</td>
+                <td class="text-right actions-cell">
+                  <button type="button" class="btn-action btn-view" onclick="viewCandidate({{ cand.id }})" title="View complete analysis">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    View
+                  </button>
+                  <button type="button" class="btn-action btn-delete" onclick="deleteCandidate({{ cand.id }}, '{{ cand.name|escape }}')" title="Delete from database">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    Delete
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <!-- Empty State -->
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon-wrap">📂</div>
+            <h3>No Analyses Found</h3>
+            <p>You haven't analyzed any resumes yet. Upload a resume to see the saved matching results here.</p>
+            <a href="/" class="analyze-btn btn-inline">Analyze a Resume</a>
+          </div>
+          {% endif %}
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Details View Modal -->
+    <div class="modal-backdrop" id="candidate-modal" style="display: none;">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="section-tag">SAVED ANALYSIS</span>
+            <h3 class="modal-title" id="modal-candidate-name">Candidate Analysis Details</h3>
+          </div>
+          <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="Close modal">&times;</button>
+        </div>
+
+        <div class="modal-body" id="modal-body">
+          
+          <!-- Hero Match Section -->
+          <div class="card match-hero-card modal-hero-card">
+            <div class="score-display-row">
+              <div class="score-badge-circle" id="modal-score-circle">
+                <span class="score-val" id="modal-score-num">0</span>
+                <span class="score-pct">%</span>
+              </div>
+              <div class="score-summary-text">
+                <h3 class="score-verdict" id="modal-score-verdict">Candidate Fit</h3>
+                <p class="score-desc" id="modal-job-title-sub">Job Title</p>
+              </div>
+            </div>
+
+            <!-- Matched & Missing Skills Grid -->
+            <div class="skills-match-grid">
+              <div class="skill-column">
+                <h4 class="sub-heading matched-title">
+                  <span class="icon-circle check-bg">✓</span>
+                  Matched Skills
+                </h4>
+                <div class="skills-list" id="modal-matched-skills"></div>
+              </div>
+              <div class="skill-column">
+                <h4 class="sub-heading missing-title">
+                  <span class="icon-circle cross-bg">✗</span>
+                  Missing Skills
+                </h4>
+                <div class="skills-list" id="modal-missing-skills"></div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Recommendation -->
+            <div class="recommendation-card">
+              <div class="rec-header">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <h4>AI Recommendation</h4>
+              </div>
+              <blockquote class="rec-quote" id="modal-recommendation"></blockquote>
+            </div>
+          </div>
+
+          <!-- Two-Column Details -->
+          <div class="details-two-col">
+            <!-- Candidate Info -->
+            <div class="card info-card">
+              <h4 class="card-title">Candidate Details</h4>
+              <div class="cand-contacts">
+                <span class="contact-pill" id="modal-email">Email</span>
+                <span class="contact-pill" id="modal-phone">Phone</span>
+              </div>
+              <div class="info-section">
+                <h5 class="info-subtitle">Extracted Skills</h5>
+                <div class="tags-cluster" id="modal-cand-skills"></div>
+              </div>
+              <div class="info-section">
+                <h5 class="info-subtitle">Experience</h5>
+                <ul class="clean-bullet-list" id="modal-cand-exp"></ul>
+              </div>
+              <div class="info-section">
+                <h5 class="info-subtitle">Education</h5>
+                <ul class="clean-bullet-list" id="modal-cand-edu"></ul>
+              </div>
+              <div class="info-section">
+                <h5 class="info-subtitle">Projects</h5>
+                <ul class="clean-bullet-list" id="modal-cand-proj"></ul>
+              </div>
+            </div>
+
+            <!-- Job Description -->
+            <div class="card info-card">
+              <h4 class="card-title">Job Description</h4>
+              <div class="job-desc-content" id="modal-job-desc"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="secondary-btn" id="modal-close-footer-btn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Note -->
+    <footer class="app-footer">
+      <p>Built by <strong>Suneha</strong> &bull; AI Resume Parser & Candidate Matching System</p>
+    </footer>
+
+  </div>
+
+  <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+</body>
+</html>
