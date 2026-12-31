@@ -135,7 +135,7 @@ $env:OPENAI_API_KEY="sk-your-openai-api-key-here"
 ## How to Run the Application
 
 ### Method 1: One-Click Launch (Recommended for Windows)
-Simply **double-click** [`run.bat`](file:///c:/Users/harde/Desktop/suneha2%20project%20anti/run.bat) in the project folder.
+Simply **double-click** [`run.bat`](run.bat) in the project folder.
 
 It automatically:
 1. Verifies that Python is installed.
