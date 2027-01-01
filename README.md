@@ -69,7 +69,7 @@ A lightweight, intelligent web application that analyzes PDF resumes against job
 ## Basic Project Structure
 
 ```text
-suneha2 project anti/
+AI-resume-parser-to-check-job-capability/
 ├── app.py                     # Main Flask application & routes
 ├── requirements.txt           # Project dependencies
 ├── resume_parser.db           # SQLite database
@@ -96,9 +96,10 @@ suneha2 project anti/
 
 ## Installation Steps
 
-### 1. Clone or Navigate to the Workspace
-```powershell
-cd "c:\Users\harde\Desktop\suneha2 project anti"
+### 1. Clone the Repository
+```bash
+git clone https://github.com/hardeep022/AI-resume-parser-to-check-job-capability.git
+cd AI-resume-parser-to-check-job-capability
 ```
 
 ### 2. Install Required Dependencies
