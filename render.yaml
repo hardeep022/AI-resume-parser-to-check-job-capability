@@ -1,0 +1,19 @@
+# Render Blueprint — free public demo of the AI Resume Parser.
+# DEMO_MODE=1 means: no server-side OpenAI key is ever used (local heuristic
+# parsing), uploads are deleted after extraction, nothing is stored, and
+# /analyze is rate limited. Do NOT add OPENAI_API_KEY to this service.
+services:
+  - type: web
+    name: ai-resume-parser-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /healthz
+    envVars:
+      - key: DEMO_MODE
+        value: "1"
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: SECRET_KEY
+        generateValue: true
