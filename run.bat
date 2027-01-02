@@ -7,7 +7,7 @@ cd /d "%~dp0"
 
 echo ============================================================
 echo      AI Resume Parser and Candidate Matching System
-echo                  Built by Suneha
+echo                  Built by Hardeep
 echo ============================================================
 echo.
 
