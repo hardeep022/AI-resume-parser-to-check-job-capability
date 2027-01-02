@@ -159,4 +159,4 @@ Then open your web browser and navigate to:
 
 ## Author
 
-Developed & Built by **Suneha**
+Developed & Built by **Hardeep**
