@@ -2,6 +2,8 @@
 
 A lightweight, intelligent web application that analyzes PDF resumes against job descriptions, extracts structured candidate profiles, calculates an explainable match score (0–100%), and provides AI-driven hiring recommendations with SQLite persistence.
 
+**🚀 Live Demo:** [ai-resume-parser-demo.onrender.com](https://ai-resume-parser-demo.onrender.com/) — try it with a sample resume (free hosting, first load may take ~1 minute).
+
 ---
 
 ## Features
